@@ -169,27 +169,6 @@
   filter: brightness(1.2);
 }
 
-/* Sleek Horizontal Scrollbar for carousels */
-.horizontal-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: var(--accent-primary) transparent;
-}
-.horizontal-scrollbar::-webkit-scrollbar {
-  height: 6px;
-}
-.horizontal-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-  border-radius: 9999px;
-}
-.horizontal-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(6, 182, 212, 0.35);
-  border-radius: 9999px;
-  border: none;
-}
-.horizontal-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-primary);
-}
-
 /* Smooth Scrolling */
 html {
   scroll-behavior: smooth;
@@ -199,4 +178,20 @@ html {
 ::selection {
   background: rgba(6, 182, 212, 0.2);
   color: var(--accent-primary);
+}
+
+/* Subtle horizontal scrollbar for card carousels */
+.horizontal-scrollbar::-webkit-scrollbar {
+  height: 6px;
+}
+.horizontal-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.horizontal-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 9999px;
+  border: none;
+}
+.horizontal-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-primary);
 }
