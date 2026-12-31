@@ -80,7 +80,7 @@ const ProjectCard = ({ project, index, onReadMore }) => {
         scale: 1.015,
         transition: { type: 'spring', stiffness: 320, damping: 22 },
       }}
-      className="glass-card relative flex flex-col w-[85vw] sm:w-[350px] md:w-[375px] lg:w-[378px] h-[470px] shrink-0 snap-start border-t-[3px] border-t-primary/50 hover:border-t-primary group overflow-hidden shadow-lg hover:shadow-glow transition-colors duration-300"
+      className="glass-card relative flex flex-col w-[82vw] sm:w-[330px] md:w-[345px] lg:w-[344px] h-[470px] shrink-0 snap-start border-t-[3px] border-t-primary/50 hover:border-t-primary group overflow-hidden shadow-lg hover:shadow-glow transition-colors duration-300"
     >
       {/* Animated top shimmer bar on hover */}
       <div className="pointer-events-none absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-transparent via-primary to-secondary opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
@@ -487,17 +487,52 @@ const Projects = () => {
   useEffect(() => {
     updateScrollState();
     const rafId = requestAnimationFrame(updateScrollState);
+    const timeoutId = setTimeout(updateScrollState, 350);
+
+    let observer;
+    if (typeof ResizeObserver !== 'undefined' && scrollRef.current) {
+      observer = new ResizeObserver(updateScrollState);
+      observer.observe(scrollRef.current);
+    }
+
     window.addEventListener('resize', updateScrollState);
     return () => {
       cancelAnimationFrame(rafId);
+      clearTimeout(timeoutId);
+      observer?.disconnect();
       window.removeEventListener('resize', updateScrollState);
     };
   }, [projects, loading, updateScrollState]);
 
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+
+    const handleWheel = (e) => {
+      if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll <= 4) return;
+
+      const scrollingRight = e.deltaY > 0;
+      const canMove = scrollingRight
+        ? el.scrollLeft < maxScroll - 2
+        : el.scrollLeft > 2;
+
+      if (canMove) {
+        e.preventDefault();
+        el.scrollLeft += e.deltaY;
+      }
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleWheel);
+  }, [projects, loading]);
+
   const scrollByCards = (direction) => {
     const el = scrollRef.current;
     if (!el) return;
-    const step = Math.min(el.clientWidth * 0.85, 420);
+    const firstCard = el.querySelector('[data-project-card]');
+    const step = firstCard ? firstCard.offsetWidth + 24 : Math.min(el.clientWidth * 0.85, 368);
     el.scrollBy({ left: direction * step, behavior: 'smooth' });
   };
 
@@ -507,7 +542,7 @@ const Projects = () => {
     const cards = el.querySelectorAll('[data-project-card]');
     const target = cards[idx];
     if (target) {
-      el.scrollTo({ left: target.offsetLeft - 4, behavior: 'smooth' });
+      el.scrollTo({ left: Math.max(0, target.offsetLeft - 4), behavior: 'smooth' });
     }
   };
 
@@ -517,7 +552,7 @@ const Projects = () => {
     if (!el) return;
     dragStateRef.current = {
       active: true,
-      startX: e.pageX - el.offsetLeft,
+      startX: e.clientX,
       scrollLeft: el.scrollLeft,
       moved: false,
     };
@@ -527,8 +562,7 @@ const Projects = () => {
     const state = dragStateRef.current;
     const el = scrollRef.current;
     if (!state.active || !el) return;
-    const x = e.pageX - el.offsetLeft;
-    const walk = x - state.startX;
+    const walk = e.clientX - state.startX;
     if (Math.abs(walk) > 6) {
       state.moved = true;
       setIsDragging(true);
@@ -641,7 +675,7 @@ const Projects = () => {
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className="glass-card p-6 sm:p-7 flex flex-col w-[85vw] sm:w-[350px] md:w-[375px] lg:w-[378px] h-[470px] shrink-0 animate-pulse border-t-[3px] border-t-primary/20"
+                className="glass-card p-6 sm:p-7 flex flex-col w-[82vw] sm:w-[330px] md:w-[345px] lg:w-[344px] h-[470px] shrink-0 animate-pulse border-t-[3px] border-t-primary/20"
               >
                 <div className="h-6 bg-slate-700/40 rounded w-3/4 mb-4" />
                 <div className="flex gap-2 mb-5">
@@ -659,7 +693,36 @@ const Projects = () => {
             ))}
           </div>
         ) : (
-          <>
+          <div className="relative">
+            {canScrollLeft && (
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.92 }}
+                onClick={() => scrollByCards(-1)}
+                aria-label="Previous projects"
+                className="hidden md:flex items-center justify-center absolute -left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-background-secondary/95 border border-primary/40 text-primary shadow-xl hover:bg-primary hover:text-white dark:hover:text-slate-900 hover:shadow-glow backdrop-blur-md transition-colors"
+              >
+                <ChevronLeft size={22} />
+              </motion.button>
+            )}
+            {canScrollRight && (
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.92 }}
+                onClick={() => scrollByCards(1)}
+                aria-label="Next projects"
+                className="hidden md:flex items-center justify-center absolute -right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-background-secondary/95 border border-primary/40 text-primary shadow-xl hover:bg-primary hover:text-white dark:hover:text-slate-900 hover:shadow-glow backdrop-blur-md transition-colors"
+              >
+                <ChevronRight size={22} />
+              </motion.button>
+            )}
+
             <motion.div
               ref={scrollRef}
               onScroll={updateScrollState}
@@ -686,7 +749,7 @@ const Projects = () => {
               whileInView="show"
               viewport={{ once: true }}
               className={`flex gap-6 overflow-x-auto pt-4 pb-6 px-1 no-scrollbar ${
-                isDragging ? 'cursor-grabbing select-none snap-none' : 'cursor-grab snap-x snap-mandatory'
+                isDragging ? 'cursor-grabbing select-none snap-none' : 'cursor-grab snap-x snap-proximity'
               }`}
             >
               {projects.map((project, index) => (
@@ -728,7 +791,7 @@ const Projects = () => {
                 })}
               </div>
             )}
-          </>
+          </div>
         )}
       </div>
 
