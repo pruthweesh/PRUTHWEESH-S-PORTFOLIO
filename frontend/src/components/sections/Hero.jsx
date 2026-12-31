@@ -11,7 +11,7 @@ const Typewriter = ({ texts, delay, pause }) => {
   useEffect(() => {
     const text = texts[textArrayIndex];
     let timeout;
-    
+
     if (isDeleting) {
       if (currentIndex > 0) {
         timeout = setTimeout(() => {
@@ -34,7 +34,7 @@ const Typewriter = ({ texts, delay, pause }) => {
         }, pause);
       }
     }
-    
+
     return () => clearTimeout(timeout);
   }, [currentIndex, isDeleting, textArrayIndex, texts, delay, pause]);
 
@@ -45,16 +45,16 @@ const Particles = () => {
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
       {[...Array(20)].map((_, i) => (
-        <motion.div 
+        <motion.div
           key={i}
           initial={{ opacity: 0 }}
-          animate={{ 
+          animate={{
             opacity: [0.1, 0.3, 0.1],
             y: [0, -20, 0],
             x: [0, 10, 0]
           }}
-          transition={{ 
-            duration: Math.random() * 5 + 5, 
+          transition={{
+            duration: Math.random() * 5 + 5,
             repeat: Infinity,
             delay: Math.random() * 5
           }}
@@ -77,7 +77,7 @@ const Hero = () => {
         <div className="absolute -bottom-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-primary/40 blur-[120px] animate-blob opacity-40 dark:opacity-25" />
         <div className="absolute top-[10%] -right-[10%] w-[40%] h-[40%] rounded-full bg-secondary/30 blur-[120px] animate-blob opacity-30 dark:opacity-20" style={{ animationDelay: '2s' }} />
       </div>
-      
+
       <Particles />
 
       <div className="max-w-4xl mx-auto px-6 lg:px-12 w-full flex flex-col items-center justify-center text-center z-10 relative">
@@ -87,16 +87,16 @@ const Hero = () => {
           transition={{ duration: 0.8, ease: "easeOut" }}
           className="flex flex-col items-center"
         >
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2 }}
             className="mb-6 px-4 py-1.5 rounded-full border border-primary/40 bg-primary/10 text-primary font-mono text-sm shadow-glow backdrop-blur-sm"
           >
-            [ &lt;/&gt; MERN Stack Developer ]
+            [ &lt;/&gt; software engineer ]
           </motion.div>
 
-          <motion.h1 
+          <motion.h1
             initial={{ opacity: 0, filter: 'blur(10px)' }}
             animate={{ opacity: 1, filter: 'blur(0px)' }}
             transition={{ duration: 1, delay: 0.3 }}
@@ -106,13 +106,13 @@ const Hero = () => {
           </motion.h1>
 
           <div className="text-xl sm:text-2xl md:text-3xl font-semibold text-primary mb-6 font-mono h-12">
-            <Typewriter 
-              texts={["MERN Stack Developer", "Full Stack Enthusiast", "React.js Developer", "Problem Solver"]} 
-              delay={80} 
-              pause={2000} 
+            <Typewriter
+              texts={["MERN Stack Developer", "Full Stack Enthusiast", "React.js Developer", "Problem Solver"]}
+              delay={80}
+              pause={2000}
             />
           </div>
-          
+
           <p className="text-sm sm:text-base md:text-lg text-text-secondary mb-10 max-w-2xl mx-auto leading-relaxed px-4">
             Information Technology undergraduate at JKKN College of Engineering & Technology, specializing in MERN stack development. Passionate about building scalable, user-friendly web applications.
           </p>
@@ -147,7 +147,7 @@ const Hero = () => {
               <FaEnvelope size={28} />
             </a>
           </div>
-          
+
           <motion.div
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -165,7 +165,7 @@ const Hero = () => {
         </motion.div>
       </div>
 
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.5, duration: 1 }}
